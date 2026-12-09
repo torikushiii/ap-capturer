@@ -1,0 +1,320 @@
+{
+  "promilia": {
+    "petIndividuals": [
+      {
+        "pet_name": "Test Kibo",
+        "guid": "1234567890123456",
+        "feature": 3,
+        "comprehension": [
+          {
+            "attr_id": 1,
+            "value": 120,
+            "level": 5,
+            "cur_exp": 0,
+            "init_level": 5,
+            "feed_fruit": false
+          },
+          {
+            "attr_id": 5,
+            "value": 130,
+            "level": 6,
+            "cur_exp": 0,
+            "init_level": 6,
+            "feed_fruit": false
+          },
+          {
+            "attr_id": 3,
+            "value": 140,
+            "level": 7,
+            "cur_exp": 0,
+            "init_level": 7,
+            "feed_fruit": false
+          },
+          {
+            "attr_id": 7,
+            "value": 200,
+            "level": 4,
+            "cur_exp": 0,
+            "init_level": 4,
+            "feed_fruit": false
+          }
+        ],
+        "inherent_skills": [
+          {
+            "skill_id": 502063,
+            "skill_lv": 1,
+            "skill_slot": 2,
+            "type": 0
+          },
+          {
+            "skill_id": 502012,
+            "skill_lv": 1,
+            "skill_slot": 1,
+            "type": 0
+          }
+        ],
+        "lv": 63,
+        "config_id": 500098,
+        "exp": 0,
+        "rank": 0,
+        "is_lock": false,
+        "gene_infos": [
+          {
+            "pos": 2,
+            "gene_id": 533010,
+            "gene_lv": 0
+          },
+          {
+            "pos": 1,
+            "gene_id": 532077,
+            "gene_lv": 0
+          }
+        ],
+        "work_status": 2,
+        "talent_id": [
+          20050310
+        ],
+        "satiety_val": 12,
+        "box_id": 104,
+        "grade": 9290,
+        "base_lv": 63,
+        "catch_item": 1000003,
+        "auto_state": 1,
+        "favor_lv": 1,
+        "type": 0,
+        "color": 0,
+        "station_lock": true,
+        "suppress_lv": 63,
+        "original_type": 2,
+        "colorful": 0,
+        "soul_link_level": 1,
+        "talent_grade": 4,
+        "kibo_comprehension": [
+          {
+            "attr_id": 229,
+            "value": 98,
+            "level": 3,
+            "cur_exp": 0,
+            "init_level": 3,
+            "feed_fruit": false
+          },
+          {
+            "attr_id": 230,
+            "value": 98,
+            "level": 3,
+            "cur_exp": 0,
+            "init_level": 3,
+            "feed_fruit": false
+          },
+          {
+            "attr_id": 7,
+            "value": 375,
+            "level": 4,
+            "cur_exp": 0,
+            "init_level": 4,
+            "feed_fruit": false
+          },
+          {
+            "attr_id": 3,
+            "value": 114,
+            "level": 7,
+            "cur_exp": 0,
+            "init_level": 7,
+            "feed_fruit": false
+          }
+        ],
+        "observedAt": 1
+      }
+    ],
+    "coverage": {
+      "account": {
+        "status": "observed",
+        "firstObservedAt": 0.5,
+        "observedAt": 0.5
+      },
+      "characters": {
+        "status": "unobserved"
+      },
+      "items": {
+        "status": "unobserved"
+      },
+      "inventory": {
+        "status": "unobserved"
+      },
+      "currencies": {
+        "status": "unobserved"
+      },
+      "shops": {
+        "status": "unobserved",
+        "complete": false,
+        "stores": []
+      },
+      "handbook": {
+        "status": "unobserved"
+      },
+      "gacha": {
+        "status": "unobserved",
+        "categories": {
+          "1": {
+            "complete": false,
+            "pages": 0
+          },
+          "2": {
+            "complete": false,
+            "pages": 0
+          },
+          "8": {
+            "complete": false,
+            "pages": 0
+          },
+          "9": {
+            "complete": false,
+            "pages": 0
+          },
+          "10": {
+            "complete": false,
+            "pages": 0
+          }
+        }
+      },
+      "abyss": {
+        "status": "unobserved"
+      },
+      "rewardBoxes": {
+        "status": "unobserved"
+      },
+      "instances": {
+        "status": "unobserved"
+      },
+      "materialsDungeons": {
+        "status": "unobserved"
+      },
+      "home": {
+        "status": "unobserved"
+      },
+      "readingHandbook": {
+        "status": "unobserved"
+      },
+      "captures": {
+        "status": "unobserved"
+      },
+      "exploration": {
+        "status": "unobserved"
+      },
+      "petIndividuals": {
+        "status": "observed",
+        "firstObservedAt": 1,
+        "observedAt": 1,
+        "scope": "observed-individuals",
+        "complete": false
+      },
+      "petBoxes": {
+        "status": "unobserved"
+      },
+      "ornaments": {
+        "status": "unobserved"
+      },
+      "loadouts": {
+        "status": "unobserved"
+      },
+      "equipmentRecommendations": {
+        "status": "unobserved"
+      },
+      "tasks": {
+        "status": "unobserved"
+      },
+      "quests": {
+        "status": "unobserved"
+      },
+      "achievements": {
+        "status": "unobserved"
+      },
+      "repeatEventTasks": {
+        "status": "unobserved"
+      },
+      "battlePassTasks": {
+        "status": "unobserved"
+      },
+      "homeTechnology": {
+        "status": "unobserved",
+        "complete": false,
+        "observedTypes": []
+      },
+      "inventoryContainers": {
+        "ordinaryBag": {
+          "status": "unobserved",
+          "complete": false,
+          "observedRecordCount": 0
+        },
+        "currencies": {
+          "status": "unobserved",
+          "complete": false,
+          "observedRecordCount": 0
+        },
+        "soulessences": {
+          "status": "unobserved",
+          "complete": false,
+          "observedRecordCount": 0
+        },
+        "ornaments": {
+          "status": "unobserved",
+          "complete": false,
+          "observedRecordCount": 0
+        },
+        "petIndividuals": {
+          "status": "observed",
+          "observedAt": 1,
+          "initialSnapshotObserved": false,
+          "scope": "observed-container-only",
+          "complete": false,
+          "observedRecordCount": 1
+        },
+        "petEggs": {
+          "status": "unobserved",
+          "complete": false,
+          "observedRecordCount": 0
+        },
+        "snackBags": {
+          "status": "unobserved",
+          "complete": false,
+          "observedRecordCount": 0
+        }
+      },
+      "reputation": {
+        "status": "unobserved",
+        "complete": false
+      },
+      "recipes": {
+        "status": "observed",
+        "observedAt": 0.5,
+        "revision": 1,
+        "complete": false,
+        "scope": "observed-fields-only",
+        "observedFields": [
+          "entries",
+          "summary"
+        ]
+      },
+      "homeProduction": {
+        "status": "unobserved",
+        "complete": false
+      },
+      "heroAttributes": {
+        "status": "unobserved",
+        "complete": false
+      },
+      "trade": {
+        "status": "unobserved",
+        "complete": false
+      },
+      "daily": {
+        "status": "unobserved",
+        "complete": false
+      },
+      "gameMap": {
+        "status": "unobserved",
+        "complete": false
+      }
+    }
+  }
+}

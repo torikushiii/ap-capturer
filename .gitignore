@@ -1,0 +1,7 @@
+/target/
+/dist/
+
+# Personal capture output: real account data, never commit.
+/kibo*.json
+/frames*.jsonl
+/listen.log

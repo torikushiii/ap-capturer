@@ -1,0 +1,71 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Format
+        run: cargo fmt --all --check
+
+      - name: Clippy
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: Test
+        run: cargo test --locked --all-targets
+
+      - name: Build release
+        run: cargo build --release --locked
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $out = "dist/AP-Capture-win64"
+          New-Item -ItemType Directory -Force "$out/resources" | Out-Null
+          Copy-Item target/release/ap-capture.exe $out
+          Copy-Item resources/* "$out/resources"
+          Compress-Archive -Path $out -DestinationPath dist/AP-Capture-win64.zip
+          Get-FileHash dist/AP-Capture-win64.zip, "$out/ap-capture.exe" | Format-Table -AutoSize
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: AP-Capture-win64
+          path: dist/AP-Capture-win64/
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: AP-Capture-win64
+          path: AP-Capture-win64
+
+      - name: Zip
+        run: zip -r AP-Capture-win64.zip AP-Capture-win64
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: AP-Capture-win64.zip
+          generate_release_notes: true

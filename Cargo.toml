@@ -1,0 +1,39 @@
+[package]
+name = "ap-capture"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+default-run = "ap-capture"
+
+[features]
+default = ["desktop"]
+desktop = ["dep:async-channel", "dep:zgx", "dep:zgx-desktop", "dep:zgx-script"]
+
+[dependencies]
+aes-gcm = "0.10"
+anyhow = "1"
+async-channel = { version = "2", optional = true }
+ctrlc = "3"
+hex = "0.4"
+hmac = "0.12"
+libloading = "0.8"
+lz4_flex = { version = "0.12", default-features = false, features = ["std", "safe-decode"] }
+prost = "0.14"
+rand_core = { version = "0.6", features = ["getrandom"] }
+same-file = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tempfile = "3"
+x25519-dalek = { version = "2", features = ["static_secrets"] }
+zgx = { version = "=0.2.1", default-features = false, optional = true }
+zgx-desktop = { version = "=0.2.1", optional = true }
+zgx-script = { version = "=0.2.1", default-features = false, optional = true }
+
+[[bin]]
+name = "ap-capture"
+path = "src/main.rs"
+required-features = ["desktop"]
+
+[build-dependencies]
+winresource = "0.1"

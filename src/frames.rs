@@ -17,11 +17,13 @@ use serde_json::Number;
 
 use crate::{
     Bag, Export,
-    proto::{HomeSync, PetBagInfo, PetInfoSync},
+    proto::{HomeSync, PetBagInfo, PetInfoSync, PlayerBags, PlayerData},
 };
 
 const PET_INFO_SYNC: u16 = 6517;
 pub(crate) const HOME_SYNC: u16 = 6102;
+pub(crate) const PLAYER_DATA: u16 = 5001;
+pub(crate) const PLAYER_SYNC: u16 = 5008;
 const LZ4_COMPRESSED: u8 = 1;
 const MAX_DECOMPRESSED_BYTES: usize = 64 * 1024 * 1024;
 const POLL_INTERVAL: Duration = Duration::from_millis(150);
@@ -61,12 +63,28 @@ impl Input {
             return Ok(false);
         }
         let frame: Frame<'_> = serde_json::from_slice(line).context("invalid JSONL frame")?;
-        if frame.dir != "s2c" || !matches!(frame.msg_id, PET_INFO_SYNC | HOME_SYNC) {
+        if frame.dir != "s2c"
+            || !matches!(
+                frame.msg_id,
+                PET_INFO_SYNC | HOME_SYNC | PLAYER_DATA | PLAYER_SYNC
+            )
+        {
             return Ok(false);
         }
         let Some(plaintext) = frame.pt else {
             return Ok(false);
         };
+        if matches!(frame.msg_id, PLAYER_DATA | PLAYER_SYNC) {
+            let Ok(body) = hex::decode(plaintext.trim()) else {
+                return Ok(false);
+            };
+            let Ok(Some(bags)) = decode_player_bags(frame.msg_id, frame.flags, &body) else {
+                return Ok(false);
+            };
+            self.bag
+                .apply_items(bags, frame.msg_id == PLAYER_DATA, frame.ts);
+            return Ok(true);
+        }
         let body = hex::decode(plaintext.trim())
             .with_context(|| format!("{} plaintext is not hex", frame.msg_id))?;
         if frame.msg_id == HOME_SYNC {
@@ -146,6 +164,22 @@ pub(crate) fn decode_working_pets(flags: u8, body: &[u8]) -> Result<Option<Vec<u
         .home_hub
         .map(|hub| hub.station_pets)
         .filter(|guids| !guids.is_empty()))
+}
+
+pub(crate) fn decode_player_bags(
+    msg_id: u16,
+    flags: u8,
+    body: &[u8],
+) -> Result<Option<PlayerBags>> {
+    let body = maybe_decompress(flags, body)?;
+    let bags = if msg_id == PLAYER_DATA {
+        PlayerData::decode(body.as_ref())
+            .context("invalid 5001 player data")?
+            .player
+    } else {
+        Some(PlayerBags::decode(body.as_ref()).context("invalid 5008 player update")?)
+    };
+    Ok(bags.filter(|bags| bags.items.is_some() || bags.currencies.is_some()))
 }
 
 fn maybe_decompress(flags: u8, body: &[u8]) -> Result<Cow<'_, [u8]>> {

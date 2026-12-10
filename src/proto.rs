@@ -27,6 +27,50 @@ pub(crate) struct HomeHub {
     pub station_pets: Vec<u64>,
 }
 
+#[derive(Clone, PartialEq, Message)]
+pub(crate) struct PlayerData {
+    #[prost(message, optional, tag = "1")]
+    pub player: Option<PlayerBags>,
+}
+
+#[derive(Clone, PartialEq, Message)]
+pub(crate) struct PlayerBags {
+    #[prost(message, optional, tag = "5")]
+    pub items: Option<ItemBag>,
+    #[prost(message, optional, tag = "6")]
+    pub currencies: Option<CurrencyBag>,
+}
+
+#[derive(Clone, PartialEq, Message)]
+pub(crate) struct ItemBag {
+    #[prost(message, repeated, tag = "1")]
+    pub stacks: Vec<ItemStack>,
+}
+
+#[derive(Clone, PartialEq, Message)]
+pub(crate) struct ItemStack {
+    #[prost(uint32, tag = "1")]
+    pub config_id: u32,
+    #[prost(int64, tag = "2")]
+    pub count: i64,
+    #[prost(uint64, tag = "7")]
+    pub uid: u64,
+}
+
+#[derive(Clone, PartialEq, Message)]
+pub(crate) struct CurrencyBag {
+    #[prost(message, repeated, tag = "1")]
+    pub currencies: Vec<CurrencyInfo>,
+}
+
+#[derive(Clone, PartialEq, Message)]
+pub(crate) struct CurrencyInfo {
+    #[prost(uint32, tag = "1")]
+    pub id: u32,
+    #[prost(int64, tag = "2")]
+    pub count: i64,
+}
+
 #[derive(Clone, PartialEq, Message, Serialize)]
 pub struct PetBaseInfo {
     #[prost(bytes = "vec", tag = "1")]

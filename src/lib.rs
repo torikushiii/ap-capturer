@@ -1,5 +1,6 @@
 mod aptitude;
 mod frames;
+mod items;
 pub mod listener;
 mod proto;
 mod reference;
@@ -12,6 +13,7 @@ use serde_json::Number;
 
 pub use aptitude::{Aptitude, StatAptitude};
 pub use frames::{follow_file, replay_file};
+pub use items::{CurrencyCount, ItemCount, ItemsCoverage};
 pub use proto::{
     Comprehension, DailyFavorInfo, LaborInfo, MutationGeneInfo, NewGeneInfo, PetBaseInfo,
     PetSkillInfo,
@@ -34,6 +36,10 @@ impl Default for Export {
 pub struct Promilia {
     pub pet_individuals: Vec<Individual>,
     pub species_counts: BTreeMap<u32, usize>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub items: Option<Vec<ItemCount>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub currencies: Option<Vec<CurrencyCount>>,
     pub coverage: Coverage,
 }
 
@@ -56,6 +62,7 @@ pub struct Individual {
 pub struct Coverage {
     pub pet_individuals: PetCoverage,
     pub inventory_containers: ContainerCoverage,
+    pub items: ItemsCoverage,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -115,9 +122,19 @@ pub(crate) struct Bag {
     first_observed_at: Option<Number>,
     observed_at: Option<Number>,
     working: Option<std::collections::BTreeSet<String>>,
+    inventory: items::Inventory,
 }
 
 impl Bag {
+    pub(crate) fn apply_items(
+        &mut self,
+        bags: proto::PlayerBags,
+        snapshot: bool,
+        timestamp: Option<Number>,
+    ) {
+        self.inventory.apply(bags, snapshot, timestamp);
+    }
+
     pub(crate) fn set_working(&mut self, guids: Vec<u64>) {
         self.working = Some(
             guids
@@ -193,7 +210,10 @@ impl Bag {
             promilia: Promilia {
                 pet_individuals,
                 species_counts,
+                items: self.inventory.items(),
+                currencies: self.inventory.currencies(),
                 coverage: Coverage {
+                    items: self.inventory.coverage(),
                     pet_individuals: PetCoverage {
                         status,
                         first_observed_at: self.first_observed_at.clone(),

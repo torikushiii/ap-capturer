@@ -80,8 +80,6 @@ mod tests {
         }
     }
 
-    /// Clodime 9496 as captured; its radar reads S HP, C ATK, D DEF, C CRIT,
-    /// A Break, D EX.
     #[test]
     fn maps_comprehension_to_radar_letters() {
         let aptitude = from_comprehension(&[
@@ -102,8 +100,6 @@ mod tests {
         assert_eq!(grade(&aptitude.ex_power), Some("D"));
     }
 
-    /// Icel 6278 (SS ATK, E HP/CRIT), Maewolf 7112 (SSS EX) and Autamit 6251
-    /// (F Break) cover the ends of the scale.
     #[test]
     fn maps_the_ends_of_the_scale() {
         let grade = |level| {

@@ -1,9 +1,12 @@
+English | [日本語](README.ja.md)
+
 # About
 
 A packet capture based Kibo exporter for the JP server of Azure Promilia. It
 reads your whole Kibo bag from the game's network traffic as you log in, then
 exports it as JSON in a single click: every individual Kibo with its level,
-skills, genes, talents and work scores, plus per-species counts.
+skills, genes, talents and work scores, plus per-species counts and your item
+counts.
 
 It does not touch the game process or its files. While it runs, it relays the
 game's UDP 32001 connection through WinDivert and decrypts the bag updates the
@@ -55,6 +58,11 @@ Each row's `grade` is the Kibo's overall score (the number on its card), and
 `aptitude` gives the radar letter (F to SSS) for HP, Attack, DEF, CRIT Rate,
 Break Value, and EX Power. Recognized species also carry their JP name, farm
 size, and work score roll ranges.
+
+`promilia.items` lists every item you own as `{ config_id, count }` (stacks of
+the same item are added up), and `promilia.currencies` lists currencies as
+`{ id, count }`. Both come from the login snapshot, so when
+`coverage.items.complete` is `true`, an item that is not listed really is 0.
 
 # Disclaimer
 

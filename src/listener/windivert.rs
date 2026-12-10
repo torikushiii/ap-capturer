@@ -174,9 +174,6 @@ fn find_dll() -> Option<PathBuf> {
         }
     }
 
-    // Development convenience only. This process runs elevated, so a release
-    // build must not load a DLL from the build machine's source path or the
-    // current directory, where another user could plant one.
     #[cfg(debug_assertions)]
     {
         let candidate = Path::new(env!("CARGO_MANIFEST_DIR"))

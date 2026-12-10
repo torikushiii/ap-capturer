@@ -15,7 +15,10 @@ use x25519_dalek::{PublicKey, StaticSecret};
 
 use crate::{
     Bag, Export,
-    frames::{HOME_SYNC as MSG_HOME_SYNC, decode_pet_info, decode_working_pets},
+    frames::{
+        HOME_SYNC as MSG_HOME_SYNC, PLAYER_DATA as MSG_PLAYER_DATA, PLAYER_SYNC as MSG_PLAYER_SYNC,
+        decode_pet_info, decode_player_bags, decode_working_pets,
+    },
 };
 
 use super::{
@@ -347,6 +350,13 @@ impl State {
                     return;
                 };
                 self.bag.set_working(working);
+            }
+            MSG_PLAYER_DATA | MSG_PLAYER_SYNC => {
+                let Ok(Some(bags)) = decode_player_bags(msg_id, flags, plaintext) else {
+                    return;
+                };
+                self.bag
+                    .apply_items(bags, msg_id == MSG_PLAYER_DATA, now_number());
             }
             _ => return,
         }

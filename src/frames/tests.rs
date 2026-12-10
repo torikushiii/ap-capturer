@@ -23,7 +23,20 @@ fn supplied_replay_matches_kibo_rows_and_coverage() -> Result<()> {
         .expect("row object")
         .remove("species")
         .expect("static species data");
+    let aptitude = actual_row
+        .as_object_mut()
+        .expect("row object")
+        .remove("aptitude")
+        .expect("aptitude from comprehension");
     assert_eq!(actual_row, expected["petIndividuals"][0]);
+    for (stat, grade) in [
+        ("hp", "A"),
+        ("attack", "B"),
+        ("def", "S"),
+        ("critRate", "C"),
+    ] {
+        assert_eq!(aptitude[stat]["grade"], grade, "{stat}");
+    }
     assert_eq!(species["nameJp"], "シーロック");
     assert_eq!(species["farmSize"], 2);
     assert_eq!(species["farmRecommended"], false);

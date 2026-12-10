@@ -1,3 +1,4 @@
+mod aptitude;
 mod frames;
 pub mod listener;
 mod proto;
@@ -9,6 +10,7 @@ use anyhow::{Context, Result, ensure};
 use serde::Serialize;
 use serde_json::Number;
 
+pub use aptitude::{Aptitude, StatAptitude};
 pub use frames::{follow_file, replay_file};
 pub use proto::{
     Comprehension, DailyFavorInfo, LaborInfo, MutationGeneInfo, NewGeneInfo, PetBaseInfo,
@@ -43,6 +45,8 @@ pub struct Individual {
     pub pet: PetBaseInfo,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub species: Option<Species>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub aptitude: Option<Aptitude>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub observed_at: Option<Number>,
 }
@@ -142,12 +146,14 @@ impl Bag {
         for pet in update.pets.into_iter().filter(|pet| pet.guid != 0) {
             let guid = pet.guid.to_string();
             let species = reference::species(pet.config_id);
+            let aptitude = aptitude::from_comprehension(&pet.comprehension);
             self.pets.insert(
                 guid.clone(),
                 Individual {
                     guid,
                     pet,
                     species,
+                    aptitude,
                     observed_at: timestamp.clone(),
                 },
             );

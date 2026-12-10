@@ -51,8 +51,10 @@ The export holds `promilia.petIndividuals` (one row per Kibo, keyed by GUID),
 have not arrived yet; when it is empty the bag is complete. `complete` itself
 always stays `false`, because the game never states how many Kibos you own.
 
-Recognized species also carry their JP name, farm size, and work score roll
-ranges.
+Each row's `grade` is the Kibo's overall score (the number on its card), and
+`aptitude` gives the radar letter (F to SSS) for HP, Attack, DEF, CRIT Rate,
+Break Value, and EX Power. Recognized species also carry their JP name, farm
+size, and work score roll ranges.
 
 # Disclaimer
 

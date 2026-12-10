@@ -2,6 +2,7 @@
 name = "ap-capture"
 version = "0.1.2"
 edition = "2024"
+license = "MIT"
 rust-version = "1.95"
 default-run = "ap-capture"
 

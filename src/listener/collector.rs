@@ -962,40 +962,74 @@ pub fn run(stop: Arc<AtomicBool>, mut publish: impl FnMut(Export) -> Result<()>)
         })
     };
 
-    let result = run_loop(&divert, &stop, &mut publish, &collector);
+    let packets = {
+        let divert = Arc::clone(&divert);
+        let stop = Arc::clone(&stop);
+        let collector = Arc::clone(&collector);
+        let failure = Arc::clone(&failure);
+        thread::spawn(move || {
+            if let Err(error) = run_loop(&divert, &stop, &collector)
+                && let Ok(mut failure) = failure.lock()
+            {
+                failure.get_or_insert(error);
+            }
+            stop.store(true, Ordering::Relaxed);
+            divert.shutdown();
+        })
+    };
+
+    let mut result = publish_changes(&stop, &collector, &mut publish);
     stop.store(true, Ordering::Relaxed);
     divert.shutdown();
+    let _ = packets.join();
     let _ = monitor.join();
     if let Some(error) = failure.lock().ok().and_then(|mut failure| failure.take()) {
         return Err(error);
     }
+    if result.is_ok() {
+        result = take_snapshot(&collector).and_then(|snapshot| match snapshot {
+            Some(snapshot) => publish(snapshot),
+            None => Ok(()),
+        });
+    }
     result
 }
 
-fn run_loop(
-    divert: &WinDivert,
+const PUBLISH_INTERVAL: Duration = Duration::from_millis(200);
+
+fn take_snapshot(collector: &Mutex<Collector>) -> Result<Option<Export>> {
+    let mut collector = collector
+        .lock()
+        .map_err(|_| anyhow!("listener state poisoned"))?;
+    Ok(collector.take_dirty().then(|| collector.snapshot()))
+}
+
+fn publish_changes(
     stop: &AtomicBool,
-    publish: &mut impl FnMut(Export) -> Result<()>,
     collector: &Mutex<Collector>,
+    publish: &mut impl FnMut(Export) -> Result<()>,
 ) -> Result<()> {
+    while !stop.load(Ordering::Relaxed) {
+        if let Some(snapshot) = take_snapshot(collector)? {
+            publish(snapshot)?;
+        }
+        thread::sleep(PUBLISH_INTERVAL);
+    }
+    Ok(())
+}
+
+fn run_loop(divert: &WinDivert, stop: &AtomicBool, collector: &Mutex<Collector>) -> Result<()> {
     let mut buffer = vec![0u8; 65535];
     while !stop.load(Ordering::Relaxed) {
         let mut address = Address::default();
         match divert.recv(&mut buffer, &mut address)? {
             Some(length) => {
                 let raw = buffer[..length].to_vec();
-                let snapshot = {
-                    let mut collector = collector
-                        .lock()
-                        .map_err(|_| anyhow!("listener state poisoned"))?;
-                    let mut send =
-                        |packet: &mut [u8], address: &Address| divert.send(packet, address);
-                    collector.on_packet(raw, address, &mut send)?;
-                    collector.take_dirty().then(|| collector.snapshot())
-                };
-                if let Some(snapshot) = snapshot {
-                    publish(snapshot)?;
-                }
+                let mut collector = collector
+                    .lock()
+                    .map_err(|_| anyhow!("listener state poisoned"))?;
+                let mut send = |packet: &mut [u8], address: &Address| divert.send(packet, address);
+                collector.on_packet(raw, address, &mut send)?;
             }
             None => {
                 if stop.load(Ordering::Relaxed) {
